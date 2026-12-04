@@ -49,3 +49,19 @@ test('el calendario genera un evento de día completo por entrega', () => {
   assert.match(ics, /DESCRIPTION:Línea 1\\, línea 2/);
   assert.equal(ics.match(/BEGIN:VEVENT/g).length, 1);
 });
+import { holidayOn, nextHoliday, normalizeHolidays } from '../src/domain/holidays.js';
+import { googleCalendarUrl } from '../src/domain/calendar.js';
+test('feriados: acepta el formato de las dos APIs y descarta datos rotos', () => {
+  const holidays = normalizeHolidays([{ fecha: '2026-12-25', tipo: 'inamovible', nombre: 'Navidad' }, { date: '2026-12-08', localName: 'Inmaculada Concepción' }, { fecha: 'mal' }, null].filter(Boolean));
+  assert.deepEqual(holidays, [{ date: '2026-12-08', name: 'Inmaculada Concepción' }, { date: '2026-12-25', name: 'Navidad' }]);
+  assert.equal(holidayOn(holidays, '2026-12-25').name, 'Navidad');
+  assert.equal(holidayOn(holidays, '2026-12-24'), undefined);
+  assert.equal(nextHoliday(holidays, '2026-12-09').name, 'Navidad');
+  assert.deepEqual(normalizeHolidays({ error: 'x' }), []);
+});
+test('Google Calendar: arma un evento de día completo con el título de la entrega', () => {
+  const url = new URL(googleCalendarUrl({ ...task, title: 'TP 2', subject: 'Front', dueDate: '2026-12-31', notes: '' }));
+  assert.equal(url.hostname, 'calendar.google.com');
+  assert.equal(url.searchParams.get('dates'), '20261231/20270101');
+  assert.equal(url.searchParams.get('text'), 'Entrega: TP 2 (Front)');
+});

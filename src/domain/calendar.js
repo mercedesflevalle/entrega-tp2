@@ -26,3 +26,14 @@ export function downloadIcs(tasks, filename) {
   document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+// Link que abre Google Calendar con el evento ya completado (el usuario solo toca Guardar).
+export function googleCalendarUrl(task) {
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `Entrega: ${task.title} (${task.subject})`,
+    dates: `${compact(task.dueDate)}/${compact(nextDay(task.dueDate))}`,
+    details: task.notes || 'Creado desde Entrega · Organizador de cursada'
+  });
+  return `https://calendar.google.com/calendar/render?${params}`;
+}

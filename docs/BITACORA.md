@@ -87,3 +87,23 @@ Instrucciones representativas:
 - [COMPLETAR con tus pedidos: por ejemplo, ajustes de color, errores de Firebase o Vercel que le pasaste a la IA.]
 
 Todo el código se revisó y se probó en el navegador antes de publicarlo.
+
+---
+
+## Versión 4 · Cuentas reales y datos externos (para el final)
+
+**Punto de partida:** la devolución del TP 2 (nota 7) sugirió dos mejoras: autenticación no anónima, para poder pasarle a alguien externo un usuario y contraseña con datos ya cargados, e integración con APIs externas, por ejemplo Google Calendar.
+
+**Cuentas:**
+- Se reemplazó el acceso anónimo por Firebase Authentication con correo y contraseña: ingresar, crear cuenta, recuperar contraseña y cerrar sesión.
+- Cuenta demo `demo@entrega.app` / `entrega2026`, con un botón para entrar directo y otro para cargar entregas de ejemplo en una cuenta vacía.
+- Las reglas de Firestore no cambiaron: siguen usando el `uid` del usuario conectado, sea cual sea el método de ingreso.
+
+**APIs externas:**
+- Feriados de Argentina con `fetch` a ArgentinaDatos (`/v1/feriados/{año}`), y Nager.Date como respaldo si la primera falla. Se manejan los tres estados: cargando, datos y error con botón "Reintentar". Se guardan en el navegador para no repetir la consulta.
+- Se muestra el próximo feriado, se marca la tarjeta si la entrega cae en feriado y se avisa en el formulario al elegir esa fecha.
+- Botón "Agregar a Google Calendar" en cada tarjeta: abre Google Calendar con el evento ya completado. Se eligió este enlace en lugar de la API de Google Calendar porque esa API exige OAuth y la verificación de la app por parte de Google.
+
+**Configuración en Firebase:** habilitar Correo/contraseña en Authentication y crear el usuario demo.
+
+**Pruebas:** registro, ingreso, error de contraseña, recuperar contraseña, cerrar sesión, cuenta demo, cargar ejemplos, feriados (carga, datos y error) y Google Calendar. Desktop y celular.

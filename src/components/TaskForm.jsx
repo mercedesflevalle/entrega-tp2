@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { localDate, MAX_STEPS, STATUSES, validateTask } from '../domain/tasks.js';
-export default function TaskForm({ task, subjects, busy, onSave, onClose }) {
+import { holidayOn } from '../domain/holidays.js';
+export default function TaskForm({ task, subjects, holidays = [], busy, onSave, onClose }) {
   const dialog = useRef(null);
   const [error, setError] = useState('');
   const [values, setValues] = useState(task ? { ...task, steps: task.steps || [] } : { title: '', subject: '', dueDate: localDate(), priority: 'normal', status: 'pendiente', notes: '', steps: [] });
   const [newStep, setNewStep] = useState('');
+  const holiday = holidayOn(holidays, values.dueDate);
   useEffect(() => { dialog.current.showModal(); }, []);
   const field = name => ({ value: values[name], onChange: event => setValues({ ...values, [name]: event.target.value }) });
   function addStep() {
@@ -27,6 +29,7 @@ export default function TaskForm({ task, subjects, busy, onSave, onClose }) {
         <label>Título<input {...field('title')} required maxLength={100} autoFocus placeholder="Ej. TP 3 · Prototipo interactivo" /></label>
         <label>Materia<input {...field('subject')} list="subjects" required maxLength={60} placeholder="Ej. Experiencia de Usuario" /><datalist id="subjects">{subjects.map(subject => <option key={subject} value={subject} />)}</datalist></label>
         <div className="form-grid"><label>Fecha de entrega<input {...field('dueDate')} type="date" required /></label><label>Prioridad<select {...field('priority')}><option value="normal">Normal</option><option value="alta">Alta</option></select></label></div>
+        {holiday && <p className="holiday-hint" role="status">Ojo: ese día es feriado ({holiday.name}). Fijate si la entrega se mueve.</p>}
         <label>Estado<select {...field('status')}>{Object.entries(STATUSES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <div className="steps-editor">
           <span className="steps-label">Pasos <span className="optional">Opcional · dividí la entrega en partes chicas</span></span>

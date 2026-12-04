@@ -1,6 +1,8 @@
 # Entrega
 
-Base del TP 2 de Desarrollo Frontend II. Organizador de trabajos, parciales y proyectos para estudiantes: materia, fecha límite, prioridad, notas, tres estados y una checklist de pasos dentro de cada entrega. Incluye vista de vencidas, color por materia y exportación al calendario (.ics). React + Vite; integración preparada con Firebase Authentication anónima y Cloud Firestore.
+TP 2 de Desarrollo Frontend II. Organizador de trabajos, parciales y proyectos para estudiantes: materia, fecha límite, prioridad, notas, tres estados y una checklist de pasos dentro de cada entrega. Incluye vista de vencidas, color por materia y exportación al calendario (.ics). Desde la v4: cuentas con correo y contraseña (con cuenta demo), avisos de feriados consultados a una API pública con `fetch` y botón para agregar cada entrega a Google Calendar. React + Vite, Firebase Authentication y Cloud Firestore.
+
+**App publicada:** https://entrega-tp2.vercel.app · **Cuenta demo:** `demo@entrega.app` / `entrega2026`
 
 ## Empezar
 
@@ -26,7 +28,7 @@ npm run preview
 ## Activar Firebase
 
 1. Crear un proyecto en [Firebase Console](https://console.firebase.google.com/) y registrar una app web. No hace falta Analytics ni Firebase Hosting.
-2. En Authentication → Sign-in method, habilitar **Anonymous / Anónimo**.
+2. En Authentication → Sign-in method, habilitar **Correo electrónico/contraseña**. Para la cuenta demo: Authentication → Usuarios → Agregar usuario (`demo@entrega.app` / `entrega2026`), entrar con ella y tocar **Cargar ejemplos**.
 3. Crear **Cloud Firestore Standard**, base `(default)`, en modo producción; elegir región (la consigna propone `southamerica-east1`).
 4. Copiar **todo** `firestore.rules` en Firestore → Reglas y pulsar **Publicar**. No habilitar acceso público global.
 5. Copiar `.env.example` a `.env`, cambiar `VITE_DATA_MODE=firebase` y completar las cuatro variables con los valores de la configuración web:
@@ -64,7 +66,12 @@ src/components/TaskCard.jsx Tarjeta, estado y acciones
 src/hooks/useTasks.js       Suscripción, carga, errores y reintento
 src/domain/tasks.js         Validación, pasos, fechas, filtros y orden
 src/domain/subjects.js      Color estable por materia
-src/domain/calendar.js      Exportación a calendario (.ics)
+src/domain/calendar.js      Exportación a calendario (.ics) y link a Google Calendar
+src/domain/holidays.js      Normaliza y busca feriados
+src/domain/samples.js       Entregas de ejemplo
+src/hooks/useSession.js     Sesión de Firebase Authentication
+src/hooks/useHolidays.js    fetch a la API de feriados, con carga, error y caché
+src/components/AuthScreen.jsx  Ingreso, registro, recuperar contraseña y cuenta demo
 src/version.js              Número de versión visible en el pie
 src/data/repository.js      Selección explícita demo / firebase
 src/data/demo.js            Datos ficticios y almacenamiento local
@@ -91,6 +98,8 @@ El número de versión aparece en el pie de la app: sirve para comprobar qué ve
 - **v1.0**: organizador con CRUD en Firestore, filtros, resumen de avance y vista de próximos 7 días.
 - **v2.0**: pasos (checklist) dentro de cada entrega, guardados en Firestore; marcar un paso pasa la entrega a En curso; vista y aviso de entregas vencidas. **Requiere volver a publicar `firestore.rules`** (se agregó el campo `steps`).
 - **v3.0**: color estable por materia, borde lateral para escanear la lista, cuenta regresiva en la próxima entrega, resaltado de lo que vence hoy o mañana y exportación al calendario (.ics) por entrega o de toda la lista.
+
+- **v4.0** (para el final, a partir de la devolución del TP 2): cuentas con correo y contraseña en lugar del acceso anónimo, cuenta demo con datos de ejemplo, cerrar sesión y recuperar contraseña; feriados de Argentina consultados con `fetch` a ArgentinaDatos (con Nager.Date de respaldo), con estados de carga y error; aviso cuando una entrega cae en feriado; botón para agregar la entrega a Google Calendar.
 
 El detalle de cada iteración está en `docs/BITACORA.md`.
 
